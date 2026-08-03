@@ -143,6 +143,31 @@
   .mcard.inaction .big{color:var(--red);}
   .mcard.inaction .exp{color:#9a4a4a;}
 
+  .respcard{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px;box-shadow:0 2px 10px rgba(15,40,71,.05);}
+  .resp-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+  @media(max-width:760px){.resp-grid{grid-template-columns:1fr;}}
+  .resp{display:flex;align-items:center;gap:9px;padding:8px 11px;border:1px solid var(--line);border-radius:8px;font-size:12.5px;color:var(--navy);background:#fff;}
+  .resp .dot{width:9px;height:9px;border-radius:50%;flex:0 0 auto;}
+  .resp .pill{margin-left:auto;font-size:9.5px;font-weight:700;padding:2px 7px;border-radius:20px;text-transform:uppercase;white-space:nowrap;}
+  .resp-legend{display:flex;gap:16px;flex-wrap:wrap;font-size:11.5px;color:var(--slate);margin-top:12px;}
+  .resp-legend .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:0;}
+  .resp-summary{margin-top:12px;font-size:13.5px;color:var(--navy3);background:#f2f5f9;border-radius:8px;padding:11px 14px;}
+  .resp-summary b{color:var(--navy);}
+
+  .onbwrap{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px;box-shadow:0 2px 10px rgba(15,40,71,.05);}
+  .onbstats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+  @media(max-width:680px){.onbstats{grid-template-columns:1fr;}}
+  .onbstat{background:var(--off);border:1px solid var(--line);border-radius:10px;padding:14px;text-align:center;}
+  .onbstat .v{font-size:30px;font-weight:800;color:var(--navy);line-height:1;}
+  .onbstat.time .v{color:var(--red);}
+  .onbstat.alt .v{color:var(--orgd);}
+  .onbstat .l{font-size:11.5px;color:var(--slate);margin-top:7px;}
+  .onbwhy{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0 4px;}
+  @media(max-width:680px){.onbwhy{grid-template-columns:1fr;}}
+  .why{background:#f2f5f9;border:1px solid var(--line);border-radius:8px;padding:10px 12px;}
+  .why b{display:block;color:var(--orgd);font-size:12.5px;margin-bottom:3px;}
+  .why span{font-size:11.5px;color:var(--slate);}
+
   .compare{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;margin-top:16px;box-shadow:0 2px 10px rgba(15,40,71,.05);}
   .compare h3{margin:0 0 14px;font-size:15px;}
   .cbar{margin-bottom:14px;}
@@ -239,6 +264,17 @@
           </details>
           <p class="placeholder-note">"Loaded" = salary + benefits + payroll tax + overhead. The dollar placeholders sit deliberately conservative — replace them with your actuals and the picture only sharpens.</p>
         </div>
+
+        <div class="ig-group">
+          <h3>Onboarding a new hire</h3>
+          <div class="ig-grid">
+            <div class="fld"><label>New hires to onboard / yr</label><input type="number" id="hiresYr" value="6.5" step="0.5"></div>
+            <div class="fld"><label>Weeks to full productivity</label><input type="number" id="rampWeeks" value="12" step="1"></div>
+            <div class="fld"><label>Trainer hrs per hire (off staff)</label><input type="number" id="trainerHrs" value="40" step="5"></div>
+            <div class="fld"><label>Productivity during ramp (%)</label><input type="number" id="rampProd" value="50" step="5"></div>
+          </div>
+          <div class="readout" id="onbReadout"></div>
+        </div>
       </div>
     </details>
   </aside>
@@ -274,6 +310,17 @@
           <span><i style="background:#F3C6C6;border:1px solid #e9a8a8;"></i>Still unmanaged</span>
         </div>
       </div>
+    </div>
+
+    <div class="section-tag">The responsibility spread — what the org should own vs. what actually has an owner</div>
+    <div class="respcard">
+      <div class="resp-grid" id="respGrid"></div>
+      <div class="resp-legend">
+        <span><i class="dot" style="background:#059669"></i>Owned by a leader</span>
+        <span><i class="dot" style="background:#B45309"></i>Thinly covered / stretched</span>
+        <span><i class="dot" style="background:#DC2626"></i>Falls on the VP or unowned</span>
+      </div>
+      <div class="resp-summary" id="respSummary"></div>
     </div>
 
     <div class="section-tag">The three numbers that change</div>
@@ -312,6 +359,21 @@
         <span><i class="seg react" style="display:inline-block;"></i>Pure reactive</span>
       </div>
       <div class="callout" id="oneOnOne"></div>
+    </div>
+
+    <div class="section-tag">The hidden cost of onboarding — time, not just money</div>
+    <div class="onbwrap">
+      <div class="onbstats">
+        <div class="onbstat time"><div class="v" id="onbHrs">260</div><div class="l">hours / year of your existing team pulled into training</div></div>
+        <div class="onbstat"><div class="v" id="onbWeeks">12</div><div class="l">weeks until a new hire is fully productive</div></div>
+        <div class="onbstat alt"><div class="v" id="onbCost">$52K</div><div class="l">estimated onboarding cost / year (time + lost ramp)</div></div>
+      </div>
+      <div class="onbwhy">
+        <div class="why"><b>No dedicated trainer</b><span>Every training hour comes off a teammate’s — or the VP’s — own work.</span></div>
+        <div class="why"><b>Poorly defined processes</b><span>No documented SOPs means a longer ramp and inconsistent results.</span></div>
+        <div class="why"><b>Limited staff</b><span>Fewer people to absorb the load, so every departure hits harder.</span></div>
+      </div>
+      <div class="callout">This is the human cost sitting inside the turnover figure — shown on its own because <b>time</b>, not just dollars, is what the team is short of. A manager layer gives onboarding an owner and the defined processes that shorten every future ramp.</div>
     </div>
 
     <div class="section-tag">The dollars</div>
@@ -362,6 +424,37 @@
 
   function num(id, def){ const v = parseFloat($(id).value); return isNaN(v)||v<0 ? def : v; }
 
+  const RESP = [
+    {t:'Client relationships &amp; account management', cat:'ops'},
+    {t:'Order entry &amp; logistics accuracy', cat:'ops'},
+    {t:'Project management &amp; on-time delivery', cat:'ops'},
+    {t:'Project coordination', cat:'ops'},
+    {t:'Technical review &amp; quality control', cat:'ops'},
+    {t:'Customer service &amp; escalations', cat:'ops'},
+    {t:'Design output &amp; standards', cat:'design'},
+    {t:'New-hire onboarding &amp; training', cat:'people'},
+    {t:'Staff 1:1s, coaching &amp; development', cat:'people'},
+    {t:'Hiring &amp; interviewing', cat:'people'},
+    {t:'Process design &amp; documentation (SOPs)', cat:'strategic'},
+    {t:'Cross-facility coordination (3 sites)', cat:'coord'},
+    {t:'Capacity &amp; workload planning', cat:'coord'},
+    {t:'Strategic initiatives — E4 ERP, Monday.com, website', cat:'strategic'},
+    {t:'Metrics, reporting &amp; forecasting', cat:'strategic'}
+  ];
+  const RC = {
+    covered:{k:'covered',c:'#059669',bg:'#E7F6EF',lbl:'Owned'},
+    stretched:{k:'stretched',c:'#B45309',bg:'#FDF3E7',lbl:'Stretched'},
+    onvp:{k:'onvp',c:'#DC2626',bg:'#FCECEC',lbl:'On the VP'}
+  };
+  function respStatus(cat,m,dir){
+    if(cat==='design') return RC.covered;
+    if(cat==='ops') return m>=3?RC.covered:(m>=1?RC.stretched:RC.onvp);
+    if(cat==='people') return m>=2?RC.covered:(m>=1?RC.stretched:RC.onvp);
+    if(cat==='coord') return dir?RC.covered:(m>=2?RC.stretched:RC.onvp);
+    if(cat==='strategic') return dir?RC.covered:RC.onvp;
+    return RC.onvp;
+  }
+
   function compute(){
     const m = parseInt($('mgrRange').value,10);
     const dir = $('dirToggle').checked;
@@ -406,6 +499,11 @@
 
     const oneOnOneNeed = (unmanaged*0.5)/2;
 
+    // Onboarding (time + money)
+    const hiresYr=num('hiresYr',6.5), rampWeeks=num('rampWeeks',12), trainerHrs=num('trainerHrs',40), rampProd=num('rampProd',50)/100;
+    const trainerHrsYr = hiresYr*trainerHrs;
+    const onbTotal = trainerHrsYr*(avgSal/2080) + hiresYr*rampWeeks*(1-rampProd)*(avgSal/52);
+
     // Money
     const invest = m*mgrCost + (dir?dirCost:0);
     const subVPshare = week>0 ? (week - vpH)/week : 0;
@@ -416,7 +514,7 @@
 
     return {m,dir,cs,am,oe,pm,pc,design,unmanaged,total,groups,coveredICs,uncoveredICs,mgrFrac,covPct,covFromPct,
       spanNum,vpComp,mgrCost,dirCost,week,vpH,dirH,icH,reactH,departures,initRisk,newVP,newTotal,propBuckets,
-      oneOnOneNeed,invest,subsidy,subVPshare,turnover,inaction,breakevenDep};
+      oneOnOneNeed,hiresYr,rampWeeks,trainerHrsYr,onbTotal,invest,subsidy,subVPshare,turnover,inaction,breakevenDep};
   }
 
   function mkIC(cls){ const s=document.createElement('div'); s.className='ic '+cls; return s; }
@@ -504,13 +602,30 @@
     } else {
       let line;
       if(d.turnover>=d.invest){ line='This year’s turnover alone (<b>'+fmtK(d.turnover)+'</b>) more than funds it — before counting a single recovered VP hour or unstalled initiative.'; }
-      else { line='Preventing just <b>~'+Math.ceil(d.breakevenDep)+' of the ~'+d.departures+' annual departures</b> covers it — before counting recovered VP capacity or stalled initiatives.'; }
+      else if(d.breakevenDep<=d.departures){ line='Preventing just <b>~'+Math.ceil(d.breakevenDep)+' of the ~'+d.departures+' annual departures</b> covers it — before counting recovered VP capacity or stalled initiatives.'; }
+      else { line='This year’s turnover (<b>'+fmtK(d.turnover)+'</b>) covers the bulk of it, and the rest comes back as recovered VP capacity and the initiatives a Director finally lands.'; }
       v.innerHTML='Status quo costs <b>'+fmtK(d.inaction)+'/yr</b>; your selected fix costs <b>'+fmtK(d.invest)+'/yr</b>. '+line;
     }
+
+    // Responsibility spread
+    const rg=$('respGrid'); rg.innerHTML=''; let respCovered=0;
+    RESP.forEach(r=>{ const st=respStatus(r.cat,d.m,d.dir); if(st.k==='covered')respCovered++;
+      const el=document.createElement('div'); el.className='resp';
+      el.innerHTML='<span class="dot" style="background:'+st.c+'"></span><span>'+r.t+'</span><span class="pill" style="background:'+st.bg+';color:'+st.c+'">'+st.lbl+'</span>';
+      rg.appendChild(el); });
+    const respRest = respCovered>=RESP.length ? 'every area finally has an owner.' : 'the rest are thinly stretched or fall on the VP.';
+    $('respSummary').innerHTML='<b>'+respCovered+' of '+RESP.length+'</b> responsibility areas have a clear owner under the structure you selected — '+respRest;
+
+    // Onboarding
+    $('onbHrs').textContent=Math.round(d.trainerHrsYr).toLocaleString();
+    $('onbWeeks').textContent=Math.round(d.rampWeeks);
+    $('onbCost').textContent=fmtK(d.onbTotal);
+    $('onbReadout').innerHTML='Existing-staff time lost to training: <b>'+Math.round(d.trainerHrsYr).toLocaleString()+' hrs/yr</b>';
   }
 
   ['mgrRange','dirToggle','csN','amN','oeN','pmN','pcN','designN','weekHours','vpHrs','dirHrs','icHrs',
-   'vpComp','mgrCost','dirCost','departures','avgSal','replPct','initRisk','redirect']
+   'vpComp','mgrCost','dirCost','departures','avgSal','replPct','initRisk','redirect',
+   'hiresYr','rampWeeks','trainerHrs','rampProd']
     .forEach(id=> $(id).addEventListener('input', render));
   render();
 })();
