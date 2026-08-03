@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Client Services — Capacity &amp; Investment Model</title>
+<style>
+  :root{
+    --navy:#0F2847; --navy2:#1B3766; --navy3:#2A425F; --slate:#455C77;
+    --mid:#7A8FA6; --light:#99AABD; --pale:#B8C5D4; --orange:#EF8804;
+    --orgd:#BA741D; --off:#F5F7FA; --green:#059669; --amber:#D97706; --red:#DC2626;
+    --card:#ffffff; --line:#e2e8f0;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{font-family:'Calibri','Segoe UI',Arial,sans-serif;background:var(--off);color:var(--navy);line-height:1.45;-webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 20px 80px;}
+
+  header{background:var(--navy);color:#fff;position:relative;padding:26px 0 24px;}
+  header .bar{position:absolute;left:0;top:0;bottom:0;width:8px;background:var(--orange);}
+  header .inner{max-width:1180px;margin:0 auto;padding:0 20px 0 28px;}
+  header .eyebrow{color:var(--light);font-size:12px;letter-spacing:2.5px;text-transform:uppercase;font-weight:700;margin-bottom:6px;}
+  header h1{margin:0;font-size:30px;font-weight:700;letter-spacing:.2px;}
+  header p{margin:8px 0 0;color:var(--pale);font-size:15px;max-width:820px;}
+
+  .grid{display:grid;grid-template-columns:340px 1fr;gap:26px;margin-top:26px;align-items:start;}
+  @media(max-width:900px){.grid{grid-template-columns:1fr;}}
+
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;position:sticky;top:16px;box-shadow:0 2px 10px rgba(15,40,71,.05);max-height:calc(100vh - 32px);overflow-y:auto;}
+  @media(max-width:900px){.panel{position:static;max-height:none;}}
+  .panel h2{margin:0 0 4px;font-size:15px;text-transform:uppercase;letter-spacing:1.5px;color:var(--slate);}
+  .panel .hint{font-size:12.5px;color:var(--mid);margin:0 0 16px;}
+
+  .lever{background:linear-gradient(180deg,#fff,#fbfcfe);border:1px solid var(--line);border-radius:10px;padding:16px 15px;margin-bottom:14px;}
+  .lever .lbl{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px;}
+  .lever .lbl b{font-size:15px;}
+  .lever .lbl .val{font-size:26px;font-weight:700;color:var(--orange);line-height:1;}
+  input[type=range]{width:100%;-webkit-appearance:none;height:8px;border-radius:6px;background:var(--pale);outline:none;margin:6px 0 2px;}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:var(--orange);cursor:pointer;border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.25);}
+  input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:var(--orange);cursor:pointer;border:3px solid #fff;}
+  .ticks{display:flex;justify-content:space-between;font-size:11px;color:var(--mid);margin-top:2px;}
+  .toggle{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+  .switch{position:relative;width:52px;height:28px;flex:0 0 auto;}
+  .switch input{opacity:0;width:0;height:0;}
+  .slider{position:absolute;inset:0;background:var(--pale);border-radius:28px;transition:.2s;cursor:pointer;}
+  .slider:before{content:"";position:absolute;height:22px;width:22px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.3);}
+  .switch input:checked + .slider{background:var(--green);}
+  .switch input:checked + .slider:before{transform:translateX(24px);}
+  .phase{font-size:11px;font-weight:700;letter-spacing:.5px;padding:2px 7px;border-radius:20px;text-transform:uppercase;}
+  .p1{background:#FDECCB;color:var(--orgd);}
+  .p2{background:#e6edf5;color:var(--slate);}
+
+  .editbox{border:1px solid var(--line);border-radius:10px;padding:0;margin-top:6px;overflow:hidden;}
+  .editbox>summary{cursor:pointer;list-style:none;padding:13px 15px;background:#f2f5f9;font-weight:700;font-size:13.5px;color:var(--navy);display:flex;align-items:center;justify-content:space-between;}
+  .editbox>summary::-webkit-details-marker{display:none;}
+  .editbox>summary .chev{color:var(--orange);font-size:12px;}
+  .editbox[open]>summary{border-bottom:1px solid var(--line);}
+  .editbody{padding:14px 15px 6px;}
+  .igsub{font-size:12px;color:var(--mid);margin:-4px 0 14px;}
+  .ig-group{margin-bottom:16px;}
+  .ig-group h3{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--slate);margin:0 0 8px;border-left:0;font-weight:700;}
+  .ig-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px 10px;}
+  .fld{display:flex;flex-direction:column;gap:3px;min-width:0;}
+  .fld.wide{grid-column:1 / -1;}
+  .fld label{font-size:11px;color:var(--mid);line-height:1.2;}
+  .fld input{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:6px;font-size:13px;text-align:right;font-family:inherit;color:var(--navy);background:#fff;}
+  .fld input:focus{outline:none;border-color:var(--orange);box-shadow:0 0 0 3px rgba(239,136,4,.15);}
+  .readout{font-size:12px;color:var(--slate);background:#eef2f7;border-radius:7px;padding:9px 11px;margin:2px 0 4px;}
+  .readout b{color:var(--navy);}
+  details.more{margin-top:6px;border-top:1px dashed var(--line);padding-top:10px;}
+  details.more summary{cursor:pointer;font-size:12.5px;font-weight:700;color:var(--slate);list-style:none;}
+  details.more summary::-webkit-details-marker{display:none;}
+  details.more summary:before{content:"▸ ";color:var(--orange);}
+  details.more[open] summary:before{content:"▾ ";}
+  .placeholder-note{font-size:11.5px;color:var(--mid);background:#f2f5f9;border-left:3px solid var(--pale);padding:8px 10px;border-radius:0 6px 6px 0;margin-top:10px;}
+
+  .section-tag{font-size:11px;letter-spacing:2px;text-transform:uppercase;font-weight:700;color:var(--orange);margin:30px 0 10px;}
+  .headline{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+  @media(max-width:680px){.headline{grid-template-columns:1fr;}}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;box-shadow:0 2px 10px rgba(15,40,71,.05);}
+  .stat .cap{font-size:12.5px;color:var(--slate);font-weight:600;text-transform:uppercase;letter-spacing:.5px;}
+  .stat .flow{display:flex;align-items:baseline;gap:9px;margin-top:10px;flex-wrap:wrap;}
+  .stat .from{font-size:22px;font-weight:700;color:var(--red);text-decoration:line-through;text-decoration-thickness:2px;opacity:.75;}
+  .stat .arrow{color:var(--mid);font-size:18px;}
+  .stat .to{font-size:34px;font-weight:800;color:var(--green);line-height:1;transition:color .2s;}
+  .stat .sub{font-size:12px;color:var(--mid);margin-top:8px;}
+
+  .orgwrap{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+  @media(max-width:760px){.orgwrap{grid-template-columns:1fr;}}
+  .orgcard{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 16px 20px;box-shadow:0 2px 10px rgba(15,40,71,.05);}
+  .orgcard h3{margin:0 0 2px;font-size:15px;}
+  .orgcard .st{font-size:12px;margin:0 0 14px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;}
+  .orgcard.today .st{color:var(--red);}
+  .orgcard.prop .st{color:var(--green);}
+  .box{border-radius:8px;padding:8px 11px;font-size:13px;margin:0 auto;text-align:center;position:relative;}
+  .vpbox{background:var(--navy);color:#fff;font-weight:700;max-width:230px;}
+  .vpbox small{display:block;font-weight:400;color:var(--pale);font-size:11px;margin-top:1px;}
+  .connector{width:2px;height:14px;background:var(--pale);margin:0 auto;}
+  .layer{display:flex;gap:7px;justify-content:center;flex-wrap:wrap;margin-top:2px;}
+  .mgrbox{background:#fff;border:1.5px solid var(--orange);color:var(--navy);font-weight:600;font-size:11.5px;padding:7px 8px;border-radius:7px;flex:1;min-width:95px;max-width:160px;}
+  .mgrbox small{display:block;color:var(--slate);font-weight:400;font-size:10.5px;margin-top:2px;}
+  .mgrbox.design{border-color:var(--green);}
+  .mgrbox.dir{border-color:var(--navy);background:var(--navy2);color:#fff;}
+  .mgrbox.dir small{color:var(--pale);}
+  .flatwall{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin-top:2px;}
+  .ic{width:15px;height:15px;border-radius:3px;}
+  .ic.unm{background:#F3C6C6;border:1px solid #e9a8a8;}
+  .ic.des{background:var(--pale);border:1px solid var(--light);}
+  .orgnote{font-size:11.5px;color:var(--mid);margin-top:12px;text-align:center;}
+  .legend{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:10px;font-size:11px;color:var(--slate);}
+  .legend i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:4px;vertical-align:-1px;}
+
+  .weekcard{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;box-shadow:0 2px 10px rgba(15,40,71,.05);}
+  .wkrow{margin-bottom:16px;}
+  .wkrow .top{display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px;}
+  .wkrow .top b{font-weight:700;}
+  .stack{display:flex;height:30px;border-radius:6px;overflow:hidden;border:1px solid var(--line);}
+  .seg{height:100%;transition:width .25s;}
+  .seg.vp{background:var(--green);}
+  .seg.dir{background:var(--slate);}
+  .seg.ic{background:var(--amber);}
+  .seg.react{background:var(--red);}
+  .wklegend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--slate);margin-top:6px;}
+  .wklegend i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:5px;vertical-align:-1px;}
+  .callout{background:#FFF6E7;border:1px solid #F5D79B;border-left:4px solid var(--orange);border-radius:0 8px 8px 0;padding:11px 14px;font-size:13.5px;color:var(--navy3);margin-top:6px;}
+  .callout b{color:var(--orgd);}
+
+  .money-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+  @media(max-width:760px){.money-grid{grid-template-columns:1fr;}}
+  .mcard{border-radius:12px;padding:18px;box-shadow:0 2px 10px rgba(15,40,71,.06);}
+  .mcard .lab{font-size:12.5px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;}
+  .mcard .big{font-size:32px;font-weight:800;line-height:1;margin:9px 0 4px;}
+  .mcard .exp{font-size:12px;line-height:1.4;}
+  .mcard.invest{background:var(--navy);color:#fff;}
+  .mcard.invest .lab{color:var(--orange);}
+  .mcard.invest .exp{color:var(--pale);}
+  .mcard.subsidy{background:#fff;border:1px solid var(--line);}
+  .mcard.subsidy .lab{color:var(--slate);}
+  .mcard.subsidy .big{color:var(--orgd);}
+  .mcard.subsidy .exp{color:var(--mid);}
+  .mcard.inaction{background:#FCEDED;border:1px solid #f2c4c4;}
+  .mcard.inaction .lab{color:var(--red);}
+  .mcard.inaction .big{color:var(--red);}
+  .mcard.inaction .exp{color:#9a4a4a;}
+
+  .compare{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;margin-top:16px;box-shadow:0 2px 10px rgba(15,40,71,.05);}
+  .compare h3{margin:0 0 14px;font-size:15px;}
+  .cbar{margin-bottom:14px;}
+  .cbar .ct{display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px;}
+  .cbar .track{height:26px;background:#eef2f7;border-radius:6px;overflow:hidden;}
+  .cbar .fill{height:100%;border-radius:6px;transition:width .3s;display:flex;align-items:center;justify-content:flex-end;padding-right:8px;color:#fff;font-size:12px;font-weight:700;}
+  .fill.doing{background:var(--red);}
+  .fill.invest{background:var(--navy);}
+  .verdict{background:#EAF7F0;border:1px solid #b6e2cc;border-left:4px solid var(--green);border-radius:0 8px 8px 0;padding:12px 15px;font-size:14px;color:#0c5a3f;margin-top:4px;}
+  .verdict b{color:var(--green);}
+
+  footer{margin-top:40px;text-align:center;font-size:11.5px;color:var(--mid);border-top:1px solid var(--line);padding-top:18px;}
+  .disc{font-size:11.5px;color:var(--mid);background:#eef2f7;border-radius:8px;padding:12px 15px;margin-top:22px;line-height:1.5;}
+</style>
+</head>
+<body>
+<header>
+  <div class="bar"></div>
+  <div class="inner">
+    <div class="eyebrow">Identity Group · Client Services · Confidential</div>
+    <h1>Capacity &amp; Investment Model</h1>
+    <p id="introLine">One VP is currently the first-line manager for nearly the entire team across three facilities. Move the lever to see what a leadership layer changes — in coverage, in the VP's week, and in dollars. Every number is editable; enter your own figures in the panel on the left.</p>
+  </div>
+</header>
+
+<div class="wrap">
+<div class="grid">
+
+  <!-- ============ CONTROLS ============ -->
+  <aside class="panel">
+    <h2>The Lever</h2>
+    <p class="hint">Start here. Everything on the right responds live.</p>
+
+    <div class="lever">
+      <div class="lbl"><b>New Managers <span class="phase p1">Phase 1 · Priority</span></b><span class="val" id="mgrVal">3</span></div>
+      <input type="range" id="mgrRange" min="0" max="3" step="1" value="3">
+      <div class="ticks"><span>0</span><span>1</span><span>2</span><span>3</span></div>
+    </div>
+
+    <div class="lever">
+      <div class="toggle">
+        <div><b style="font-size:15px;">Add a Director</b> <span class="phase p2">Phase 2</span>
+          <div style="font-size:11.5px;color:var(--mid);margin-top:3px;max-width:200px;">Runs the managers + drives ERP / Monday.com / website.</div>
+        </div>
+        <label class="switch"><input type="checkbox" id="dirToggle"><span class="slider"></span></label>
+      </div>
+    </div>
+
+    <details class="editbox" open>
+      <summary>✎ Edit your numbers <span class="chev">▾</span></summary>
+      <div class="editbody">
+        <p class="igsub">Enter your real figures — the whole model updates as you type.</p>
+
+        <div class="ig-group">
+          <h3>Headcount — people on each team</h3>
+          <div class="ig-grid">
+            <div class="fld"><label>Customer Service</label><input type="number" id="csN" value="1" min="0"></div>
+            <div class="fld"><label>Account Managers</label><input type="number" id="amN" value="12" min="0"></div>
+            <div class="fld"><label>Order Entry &amp; Logistics</label><input type="number" id="oeN" value="17" min="0"></div>
+            <div class="fld"><label>Project Managers</label><input type="number" id="pmN" value="10" min="0"></div>
+            <div class="fld"><label>Project Coordinators</label><input type="number" id="pcN" value="5" min="0"></div>
+            <div class="fld"><label>Design (has a manager)</label><input type="number" id="designN" value="10" min="0"></div>
+          </div>
+          <div class="readout" id="hcReadout"></div>
+        </div>
+
+        <div class="ig-group">
+          <h3>The VP's week — hours</h3>
+          <div class="ig-grid">
+            <div class="fld"><label>Total hours / week</label><input type="number" id="weekHours" value="60" step="1"></div>
+            <div class="fld"><label>VP-level work</label><input type="number" id="vpHrs" value="4.5" step="0.5"></div>
+            <div class="fld"><label>Director-tier work</label><input type="number" id="dirHrs" value="6.5" step="0.5"></div>
+            <div class="fld"><label>Hands-on / IC work</label><input type="number" id="icHrs" value="5" step="0.5"></div>
+          </div>
+          <div class="readout" id="hrReadout"></div>
+        </div>
+
+        <div class="ig-group">
+          <h3>Dollars — loaded cost / year</h3>
+          <div class="ig-grid">
+            <div class="fld"><label>VP total comp</label><input type="number" id="vpComp" value="175000" step="5000"></div>
+            <div class="fld"><label>Manager (each)</label><input type="number" id="mgrCost" value="95000" step="5000"></div>
+            <div class="fld"><label>Director</label><input type="number" id="dirCost" value="150000" step="5000"></div>
+          </div>
+          <details class="more">
+            <summary>More cost assumptions</summary>
+            <div class="ig-grid" style="margin-top:10px;">
+              <div class="fld"><label>Departures / yr</label><input type="number" id="departures" value="6.5" step="0.5"></div>
+              <div class="fld"><label>Avg departed salary</label><input type="number" id="avgSal" value="60000" step="5000"></div>
+              <div class="fld"><label>Replacement cost (% of salary)</label><input type="number" id="replPct" value="75" step="5"></div>
+              <div class="fld"><label>Value at risk, stalled initiatives</label><input type="number" id="initRisk" value="200000" step="25000"></div>
+              <div class="fld wide"><label>Freed time redirected to VP work (%)</label><input type="number" id="redirect" value="65" step="5"></div>
+            </div>
+          </details>
+          <p class="placeholder-note">"Loaded" = salary + benefits + payroll tax + overhead. The dollar placeholders sit deliberately conservative — replace them with your actuals and the picture only sharpens.</p>
+        </div>
+      </div>
+    </details>
+  </aside>
+
+  <!-- ============ OUTPUTS ============ -->
+  <main>
+
+    <div class="section-tag">What the structure looks like</div>
+    <div class="orgwrap">
+      <div class="orgcard today">
+        <h3>Today</h3>
+        <div class="st">One person · three jobs</div>
+        <div class="box vpbox">VP, Client Services<small>Team Lead + Director + VP, stacked</small></div>
+        <div class="connector"></div>
+        <div class="flatwall" id="wallToday"></div>
+        <div class="orgnote" id="noteToday"></div>
+        <div class="legend">
+          <span><i style="background:#F3C6C6;border:1px solid #e9a8a8;"></i>No manager</span>
+          <span><i style="background:var(--pale);border:1px solid var(--light);"></i>Design (has a manager)</span>
+        </div>
+      </div>
+      <div class="orgcard prop">
+        <h3>Proposed</h3>
+        <div class="st" id="propSt">VP + a leadership layer</div>
+        <div class="box vpbox">VP, Client Services<small id="vpRole">Freed to run the business</small></div>
+        <div class="connector"></div>
+        <div class="layer" id="dirLayer" style="display:none;"></div>
+        <div class="connector" id="dirConn" style="display:none;"></div>
+        <div class="layer" id="mgrLayer"></div>
+        <div class="orgnote" id="noteProp"></div>
+        <div class="legend">
+          <span><i style="background:#BfE6D4;border:1px solid #8fd3b4;"></i>Now has a manager</span>
+          <span><i style="background:#F3C6C6;border:1px solid #e9a8a8;"></i>Still unmanaged</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-tag">The three numbers that change</div>
+    <div class="headline">
+      <div class="stat">
+        <div class="cap">Span of control (VP)</div>
+        <div class="flow"><span class="from" id="spanFrom">45 : 1</span><span class="arrow">→</span><span class="to" id="spanTo">4 : 1</span></div>
+        <div class="sub">A manageable span of leaders.</div>
+      </div>
+      <div class="stat">
+        <div class="cap">VP-level hours / week</div>
+        <div class="flow"><span class="from" id="vpFrom">4.5</span><span class="arrow">→</span><span class="to" id="vpTo">~30</span></div>
+        <div class="sub">Time spent on actual VP work.</div>
+      </div>
+      <div class="stat">
+        <div class="cap">Staff with a manager</div>
+        <div class="flow"><span class="from" id="covFrom">18%</span><span class="arrow">→</span><span class="to" id="covTo">100%</span></div>
+        <div class="sub">Everyone gets a leader who can hold a 1:1.</div>
+      </div>
+    </div>
+
+    <div class="section-tag">The VP's week</div>
+    <div class="weekcard">
+      <div class="wkrow">
+        <div class="top"><b>Today</b><span id="todayHrsLbl"></span></div>
+        <div class="stack" id="stackToday"></div>
+      </div>
+      <div class="wkrow">
+        <div class="top"><b>With the layer you selected</b><span id="propHrsLbl"></span></div>
+        <div class="stack" id="stackProp"></div>
+      </div>
+      <div class="wklegend">
+        <span><i class="seg vp" style="display:inline-block;"></i>VP-level</span>
+        <span><i class="seg dir" style="display:inline-block;"></i>Director-tier</span>
+        <span><i class="seg ic" style="display:inline-block;"></i>Hands-on / IC</span>
+        <span><i class="seg react" style="display:inline-block;"></i>Pure reactive</span>
+      </div>
+      <div class="callout" id="oneOnOne"></div>
+    </div>
+
+    <div class="section-tag">The dollars</div>
+    <div class="money-grid">
+      <div class="mcard invest">
+        <div class="lab">Annual investment (your selection)</div>
+        <div class="big" id="investBig">$285K</div>
+        <div class="exp" id="investExp">3 managers, fully loaded.</div>
+      </div>
+      <div class="mcard subsidy">
+        <div class="lab">Hidden subsidy already paid</div>
+        <div class="big" id="subsidyBig">$162K</div>
+        <div class="exp" id="subsidyExp">VP salary spent on work below the VP pay grade — money already leaving the P&amp;L.</div>
+      </div>
+      <div class="mcard inaction">
+        <div class="lab">Annual cost of doing nothing</div>
+        <div class="big" id="inactionBig">$654K</div>
+        <div class="exp" id="inactionExp">Turnover + stalled initiatives + misallocated VP pay.</div>
+      </div>
+    </div>
+
+    <div class="compare">
+      <h3>Cost of the status quo vs. cost of the fix</h3>
+      <div class="cbar">
+        <div class="ct"><span>Doing nothing (per year)</span><b id="doingLbl">$654K</b></div>
+        <div class="track"><div class="fill doing" id="doingFill" style="width:100%;">status quo</div></div>
+      </div>
+      <div class="cbar">
+        <div class="ct"><span>Your selected investment (per year)</span><b id="investLbl2">$285K</b></div>
+        <div class="track"><div class="fill invest" id="investFill" style="width:44%;">investment</div></div>
+      </div>
+      <div class="verdict" id="verdict"></div>
+    </div>
+
+    <div class="disc">
+      <b>How to read this:</b> This model is a decision aid, not an accounting statement. Structural facts (headcount, the VP's hours, departures) come from the Client Services team and are yours to edit in the panel on the left; dollar figures are conservative placeholders meant to be replaced with Identity Group's actuals. The "hidden subsidy" is the share of the VP's loaded compensation spent on work below her pay grade; "cost of doing nothing" sums turnover replacement cost, value at risk from stalled initiatives, and that misallocated pay. Prepared to support a data-based conversation about rebuilding the management layer that was never backfilled as the VP was promoted from Team Lead → Director → VP.
+    </div>
+
+    <footer>CONFIDENTIAL · Identity Group · Client Services Capacity Model · 2026</footer>
+  </main>
+</div>
+</div>
+
+<script>
+(function(){
+  const $ = id => document.getElementById(id);
+  const fmtK = n => '$' + Math.round(n/1000) + 'K';
+
+  function num(id, def){ const v = parseFloat($(id).value); return isNaN(v)||v<0 ? def : v; }
+
+  function compute(){
+    const m = parseInt($('mgrRange').value,10);
+    const dir = $('dirToggle').checked;
+
+    // Headcount
+    const cs=num('csN',0), am=num('amN',0), oe=num('oeN',0), pm=num('pmN',0), pc=num('pcN',0), design=num('designN',0);
+    const unmanaged = cs+am+oe+pm+pc;
+    const total = unmanaged + design;
+
+    // Manager groups (CS folds into Account Management)
+    const groups = [
+      {name:'Mgr · Account Mgmt', n: am+cs},
+      {name:'Mgr · Order Entry &amp; Logistics', n: oe},
+      {name:'Mgr · Project Mgmt &amp; Coord.', n: pm+pc}
+    ];
+    let coveredICs = 0;
+    for(let i=0;i<m && i<groups.length;i++) coveredICs += groups[i].n;
+    const uncoveredICs = Math.max(0, unmanaged - coveredICs);
+    const mgrFrac = unmanaged>0 ? coveredICs/unmanaged : 0;
+    const covPct = total>0 ? Math.round((design+coveredICs)/total*100) : 0;
+    const covFromPct = total>0 ? Math.round(design/total*100) : 0;
+
+    // Span = leaders + still-direct ICs (design manager excluded to keep the headcount clean)
+    const spanNum = (dir?1:m) + uncoveredICs;
+
+    // Dollars
+    const vpComp=num('vpComp',175000), mgrCost=num('mgrCost',95000), dirCost=num('dirCost',150000);
+    const week=num('weekHours',60), vpH=num('vpHrs',4.5), dirH=num('dirHrs',6.5), icH=num('icHrs',5);
+    let reactH = week - vpH - dirH - icH; if(reactH<0) reactH=0;
+    const departures=num('departures',6.5), avgSal=num('avgSal',60000), replPct=num('replPct',75)/100,
+          initRisk=num('initRisk',200000), redirect=num('redirect',65)/100;
+
+    // VP week reallocation
+    const lowTier = reactH + icH + dirH, lowSum = lowTier||1;
+    let mgrAbsorb = (reactH*0.80 + icH*1.0 + dirH*0.40) * mgrFrac;
+    let dirAbsorb = dir ? (dirH*0.60 + reactH*0.10) : 0;
+    let absorbed = mgrAbsorb + dirAbsorb; if(absorbed>lowTier) absorbed=lowTier;
+    const newVP = vpH + absorbed*redirect;
+    const remLow = Math.max(0, lowTier - absorbed);
+    const propBuckets = {vp:newVP, dir:remLow*(dirH/lowSum), ic:remLow*(icH/lowSum), react:remLow*(reactH/lowSum)};
+    const newTotal = newVP + remLow;
+
+    const oneOnOneNeed = (unmanaged*0.5)/2;
+
+    // Money
+    const invest = m*mgrCost + (dir?dirCost:0);
+    const subVPshare = week>0 ? (week - vpH)/week : 0;
+    const subsidy = vpComp * subVPshare;
+    const turnover = departures*avgSal*replPct;
+    const inaction = turnover + initRisk + subsidy;
+    const breakevenDep = (avgSal*replPct)>0 ? invest/(avgSal*replPct) : 0;
+
+    return {m,dir,cs,am,oe,pm,pc,design,unmanaged,total,groups,coveredICs,uncoveredICs,mgrFrac,covPct,covFromPct,
+      spanNum,vpComp,mgrCost,dirCost,week,vpH,dirH,icH,reactH,departures,initRisk,newVP,newTotal,propBuckets,
+      oneOnOneNeed,invest,subsidy,subVPshare,turnover,inaction,breakevenDep};
+  }
+
+  function mkIC(cls){ const s=document.createElement('div'); s.className='ic '+cls; return s; }
+  function mkRemain(n){ const b=document.createElement('div'); b.className='mgrbox'; b.style.borderColor='#e9a8a8'; b.style.background='#FCEDED';
+    b.innerHTML='<span style="color:var(--red)">Still on the VP</span> <small style="color:#9a4a4a">~'+n+' unmanaged</small>'; return b; }
+  function renderStack(id,b,total){ const el=$(id); el.innerHTML='';
+    [['vp','vp'],['dir','dir'],['ic','ic'],['react','react']].forEach(([k,cls])=>{ const v=b[k]||0; if(v<=0)return;
+      const s=document.createElement('div'); s.className='seg '+cls; s.style.width=(v/total*100)+'%'; el.appendChild(s); }); }
+
+  function render(){
+    const d = compute();
+    $('mgrVal').textContent = d.m;
+
+    // readouts
+    $('hcReadout').innerHTML = 'Total team: <b>'+d.total+'</b> &nbsp;·&nbsp; Reporting straight to the VP today: <b>'+d.unmanaged+'</b>';
+    $('hrReadout').innerHTML = 'Reactive time (calculated): <b>'+Math.round(d.reactH)+' hrs</b> of '+Math.round(d.week);
+
+    // Today wall
+    const wall=$('wallToday'); wall.innerHTML='';
+    const capUn=Math.min(d.unmanaged,90), capDe=Math.min(d.design,30);
+    for(let i=0;i<capUn;i++) wall.appendChild(mkIC('unm'));
+    for(let i=0;i<capDe;i++) wall.appendChild(mkIC('des'));
+    $('noteToday').innerHTML = '<b style="color:var(--red)">'+d.unmanaged+' people</b> report directly to the VP · '+d.design+' in Design have a manager';
+
+    // Proposed org
+    const mgrLayer=$('mgrLayer'); mgrLayer.innerHTML='';
+    for(let i=0;i<d.m;i++){ const b=document.createElement('div'); b.className='mgrbox';
+      b.innerHTML = d.groups[i].name + ' <small>~'+d.groups[i].n+' people</small>'; mgrLayer.appendChild(b); }
+    const design=document.createElement('div'); design.className='mgrbox design';
+    design.innerHTML='Design Mgr <small>'+d.design+' · exists ✓</small>'; mgrLayer.appendChild(design);
+    if(d.uncoveredICs>0) mgrLayer.appendChild(mkRemain(d.uncoveredICs));
+
+    const dirLayer=$('dirLayer'), dirConn=$('dirConn');
+    if(d.dir){ dirLayer.style.display='flex'; dirConn.style.display='block';
+      dirLayer.innerHTML='<div class="mgrbox dir">Director, Client Services <small>Runs managers + ERP / Monday.com / website</small></div>';
+      $('propSt').textContent='VP → Director → Managers';
+    } else { dirLayer.style.display='none'; dirConn.style.display='none';
+      $('propSt').textContent = d.m>0 ? 'VP + a manager layer' : 'No change from today'; }
+    $('vpRole').textContent = d.m>0 ? 'Freed to run the business' : 'Still the only manager';
+    $('noteProp').innerHTML = d.m>0 ? '<b style="color:var(--green)">'+(d.design+d.coveredICs)+' of '+d.total+'</b> now report to a manager'
+      : 'Nothing selected — this is today';
+
+    // Headline
+    $('spanFrom').textContent = d.unmanaged+' : 1';
+    $('spanTo').textContent = d.spanNum+' : 1';
+    $('spanTo').style.color = d.m>0 ? 'var(--green)' : 'var(--red)';
+    $('vpFrom').textContent = d.vpH;
+    $('vpTo').textContent = d.m>0 ? '~'+Math.round(d.newVP) : d.vpH;
+    $('vpTo').style.color = d.m>0 ? 'var(--green)' : 'var(--red)';
+    $('covFrom').textContent = d.covFromPct+'%';
+    $('covTo').textContent = d.covPct+'%';
+    $('covTo').style.color = d.covPct>=90?'var(--green)':(d.covPct>=50?'var(--amber)':'var(--red)');
+
+    // Week
+    renderStack('stackToday',{vp:d.vpH,dir:d.dirH,ic:d.icH,react:d.reactH}, d.week||1);
+    renderStack('stackProp', d.propBuckets, d.newTotal||1);
+    $('todayHrsLbl').textContent = Math.round(d.week)+' hrs — '+d.vpH+' on VP work ('+Math.round(d.vpH/(d.week||1)*100)+'%)';
+    $('propHrsLbl').textContent = d.m>0 ? Math.round(d.newTotal)+' hrs — '+Math.round(d.newVP)+' on VP work ('+Math.round(d.newVP/(d.newTotal||1)*100)+'%)'
+      : 'Select a manager to see the change';
+
+    const need=d.oneOnOneNeed.toFixed(1);
+    if(d.m>0){
+      $('oneOnOne').innerHTML='To hold even a 30-minute check-in every other week with '+d.unmanaged+' direct reports takes <b>~'+need+' hrs/week</b>. With '+d.m+' manager'+(d.m>1?'s':'')+', that coverage moves down to leaders who have room for it — and <b>'+(d.design+d.coveredICs)+' of '+d.total+'</b> people have someone managing them.';
+    } else {
+      $('oneOnOne').innerHTML='Managing '+d.unmanaged+' direct reports with even a 30-minute check-in every other week would take <b>~'+need+' hrs/week</b>. There simply isn’t room in the week to manage them proactively.';
+    }
+
+    // Money
+    $('investBig').textContent = fmtK(d.invest);
+    $('investExp').textContent = d.m>0 ? d.m+' manager'+(d.m>1?'s':'')+(d.dir?' + 1 director':'')+', fully loaded.' : 'Nothing selected.';
+    $('subsidyBig').textContent = fmtK(d.subsidy);
+    $('subsidyExp').innerHTML = Math.round(d.subVPshare*100)+'% of a '+fmtK(d.vpComp)+' VP salary is spent on work below the VP pay grade — money already leaving the P&amp;L.';
+    $('inactionBig').textContent = fmtK(d.inaction);
+    $('inactionExp').innerHTML = 'Turnover ('+fmtK(d.turnover)+') + stalled initiatives ('+fmtK(d.initRisk)+') + misallocated VP pay ('+fmtK(d.subsidy)+').';
+
+    $('doingLbl').textContent = fmtK(d.inaction);
+    $('investLbl2').textContent = fmtK(d.invest);
+    const maxV=Math.max(d.inaction,d.invest,1);
+    $('doingFill').style.width=(d.inaction/maxV*100)+'%';
+    $('investFill').style.width=Math.max(8,(d.invest/maxV*100))+'%';
+
+    const v=$('verdict');
+    if(d.m===0){
+      v.innerHTML='The status quo costs about <b>'+fmtK(d.inaction)+'/yr</b> — the savings from the roles that were never backfilled, spent in the most expensive way. Move the lever.';
+    } else {
+      let line;
+      if(d.turnover>=d.invest){ line='This year’s turnover alone (<b>'+fmtK(d.turnover)+'</b>) more than funds it — before counting a single recovered VP hour or unstalled initiative.'; }
+      else { line='Preventing just <b>~'+Math.ceil(d.breakevenDep)+' of the ~'+d.departures+' annual departures</b> covers it — before counting recovered VP capacity or stalled initiatives.'; }
+      v.innerHTML='Status quo costs <b>'+fmtK(d.inaction)+'/yr</b>; your selected fix costs <b>'+fmtK(d.invest)+'/yr</b>. '+line;
+    }
+  }
+
+  ['mgrRange','dirToggle','csN','amN','oeN','pmN','pcN','designN','weekHours','vpHrs','dirHrs','icHrs',
+   'vpComp','mgrCost','dirCost','departures','avgSal','replPct','initRisk','redirect']
+    .forEach(id=> $(id).addEventListener('input', render));
+  render();
+})();
+</script>
+</body>
+</html>
